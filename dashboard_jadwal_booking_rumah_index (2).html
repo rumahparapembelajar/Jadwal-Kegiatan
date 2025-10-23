@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Jadwal Booking - Rumah Para Pembelajar</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #2563eb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+        main {
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #1d4ed8;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        .add-booking {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .add-booking:hover {
+            background-color: #2563eb;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .save-btn {
+            background-color: #16a34a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .save-btn:hover {
+            background-color: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        Dashboard Jadwal Booking - Rumah Para Pembelajar
+    </header>
+    <main>
+        <button class="add-booking" onclick="toggleForm()">+ Tambah Booking Baru</button>
+
+        <div class="form-container" id="formContainer">
+            <h3>Form Booking Kegiatan</h3>
+            <form id="bookingForm">
+                <label>Nama Pemesan</label>
+                <input type="text" id="nama" placeholder="Masukkan nama pemesan" required>
+
+                <label>Nama Kegiatan</label>
+                <input type="text" id="kegiatan" placeholder="Masukkan nama kegiatan" required>
+
+                <label>Tanggal Mulai</label>
+                <input type="date" id="mulai" required>
+
+                <label>Tanggal Selesai</label>
+                <input type="date" id="selesai" required>
+
+                <label>Durasi (hari)</label>
+                <input type="number" id="durasi" readonly>
+
+                <label>Kontak Pemesan</label>
+                <input type="text" id="kontak" placeholder="Nomor HP / Email" required>
+
+                <button type="button" class="save-btn" onclick="tambahData()">Simpan Booking</button>
+            </form>
+        </div>
+
+        <table id="bookingTable">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Pemesan</th>
+                    <th>Nama Kegiatan</th>
+                    <th>Tanggal Mulai</th>
+                    <th>Tanggal Selesai</th>
+                    <th>Durasi (hari)</th>
+                    <th>Kontak</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Andi Santoso</td>
+                    <td>Pelatihan Parenting</td>
+                    <td>2025-10-24</td>
+                    <td>2025-10-26</td>
+                    <td>3</td>
+                    <td>andi@email.com</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Dewi Lestari</td>
+                    <td>Workshop Literasi Keluarga</td>
+                    <td>2025-10-27</td>
+                    <td>2025-10-29</td>
+                    <td>3</td>
+                    <td>08123456789</td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+
+    <script>
+        const form = document.getElementById('bookingForm');
+        const table = document.getElementById('bookingTable').getElementsByTagName('tbody')[0];
+        const formContainer = document.getElementById('formContainer');
+
+        function toggleForm() {
+            formContainer.style.display = formContainer.style.display === 'none' || formContainer.style.display === '' ? 'block' : 'none';
+        }
+
+        document.getElementById('mulai').addEventListener('change', hitungDurasi);
+        document.getElementById('selesai').addEventListener('change', hitungDurasi);
+
+        function hitungDurasi() {
+            const mulai = new Date(document.getElementById('mulai').value);
+            const selesai = new Date(document.getElementById('selesai').value);
+            if (mulai && selesai && selesai >= mulai) {
+                const diff = Math.ceil((selesai - mulai) / (1000 * 60 * 60 * 24)) + 1;
+                document.getElementById('durasi').value = diff;
+            } else {
+                document.getElementById('durasi').value = '';
+            }
+        }
+
+        function tambahData() {
+            const nama = document.getElementById('nama').value;
+            const kegiatan = document.getElementById('kegiatan').value;
+            const mulai = document.getElementById('mulai').value;
+            const selesai = document.getElementById('selesai').value;
+            const durasi = document.getElementById('durasi').value;
+            const kontak = document.getElementById('kontak').value;
+
+            if (!nama || !kegiatan || !mulai || !selesai || !durasi || !kontak) {
+                alert('Harap isi semua data dengan benar.');
+                return;
+            }
+
+            const newRow = table.insertRow();
+            const cellCount = table.rows.length + 1;
+
+            newRow.insertCell(0).innerText = cellCount;
+            newRow.insertCell(1).innerText = nama;
+            newRow.insertCell(2).innerText = kegiatan;
+            newRow.insertCell(3).innerText = mulai;
+            newRow.insertCell(4).innerText = selesai;
+            newRow.insertCell(5).innerText = durasi;
+            newRow.insertCell(6).innerText = kontak;
+
+            form.reset();
+            document.getElementById('durasi').value = '';
+            formContainer.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
